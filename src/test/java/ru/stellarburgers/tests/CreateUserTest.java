@@ -33,20 +33,20 @@ public class CreateUserTest {
     @Test
     @DisplayName("Пользователь может быть создан")
     public void testCreateUniqueUser() {
-        Response response = apiClient.createUser(user);
-        assertEquals(200, response.statusCode());
+        Response createResponse = apiClient.createUser(user);
+        assertEquals(200, createResponse.statusCode());
         accessToken = apiClient.loginUser(user.getEmail(), user.getPassword());
     }
 
     @Test
     @DisplayName("Нельзя создать дублирующегося пользователя")
     public void testCreateDuplicateUser() {
-        Response response1 = apiClient.createUser(user);
-        assertEquals(200, response1.statusCode());
+        Response firstCreateResponse = apiClient.createUser(user);
+        assertEquals(200, firstCreateResponse.statusCode());
         accessToken = apiClient.loginUser(user.getEmail(), user.getPassword());
 
-        Response response2 = apiClient.createUser(user);
-        assertEquals(403, response2.statusCode());
+        Response secondCreateResponse = apiClient.createUser(user);
+        assertEquals(403, secondCreateResponse.statusCode());
     }
 
     @Test

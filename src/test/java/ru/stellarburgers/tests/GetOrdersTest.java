@@ -2,9 +2,11 @@ package ru.stellarburgers.tests;
 
 import io.qameta.allure.junit4.DisplayName;
 import io.restassured.response.Response;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import ru.stellarburgers.client.ApiClient;
+import ru.stellarburgers.client.User;
 
 import static org.junit.Assert.assertEquals;
 
@@ -12,19 +14,24 @@ import static org.junit.Assert.assertEquals;
 public class GetOrdersTest {
 
     private ApiClient apiClient;
+    private User user;
+    private String accessToken;
 
     @Before
     public void setUp() {
         apiClient = new ApiClient();
+        user = new User("testuser" + System.currentTimeMillis(), "test" + System.currentTimeMillis() + "@example.com", "password123");
+        Response createResponse = apiClient.createUser(user);
+        if (createResponse.statusCode() == 200) {
+            accessToken = apiClient.loginUser(user.getEmail(), user.getPassword());
+        }
     }
 
     @Test
     @DisplayName("Получение заказов с авторизацией")
     public void testGetOrdersWithAuth() {
-        String token = apiClient.loginUser("test@example.com", "password123");
-
-        if (token != null && !token.isEmpty()) {
-            int statusCode = apiClient.getOrdersStatusCode(token);
+        if (accessToken != null && !accessToken.isEmpty()) {
+            int statusCode = apiClient.getOrdersStatusCode(accessToken);
             assertEquals(200, statusCode);
         }
     }
@@ -53,11 +60,16 @@ public class GetOrdersTest {
     @Test
     @DisplayName("Получение заказов возвращает список")
     public void testGetOrdersReturnsOrdersList() {
-        String token = apiClient.loginUser("test@example.com", "password123");
-
-        if (token != null && !token.isEmpty()) {
-            Response response = apiClient.getOrders(token);
+        if (accessToken != null && !accessToken.isEmpty()) {
+            Response response = apiClient.getOrders(accessToken);
             assertEquals(200, response.statusCode());
+        }
+    }
+
+    @After
+    public void tearDown() {
+        if (accessToken != null && !accessToken.isEmpty()) {
+            apiClient.deleteUser(accessToken);
         }
     }
 }

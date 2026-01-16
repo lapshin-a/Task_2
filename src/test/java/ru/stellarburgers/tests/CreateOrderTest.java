@@ -6,6 +6,7 @@ import org.junit.Before;
 import org.junit.Test;
 import ru.stellarburgers.client.ApiClient;
 import ru.stellarburgers.client.Order;
+import ru.stellarburgers.client.User;
 
 import java.util.List;
 
@@ -30,8 +31,8 @@ public class CreateOrderTest {
             Order order = new Order();
             order.setIngredients(ingredients.subList(0, Math.min(2, ingredients.size())));
 
-            int statusCode = apiClient.createOrderStatusCode(order, null);
-            assertEquals(200, statusCode);
+            int createOrderStatusCode = apiClient.createOrderStatusCode(order, null);
+            assertEquals(200, createOrderStatusCode);
         }
     }
 
@@ -41,22 +42,28 @@ public class CreateOrderTest {
         Order order = new Order();
         order.setIngredients(null);
 
-        Response response = apiClient.createOrder(order, null);
-        assertEquals(400, response.statusCode());
+        Response createOrderWithoutIngredientsResponse = apiClient.createOrder(order, null);
+        assertEquals(400, createOrderWithoutIngredientsResponse.statusCode());
     }
 
     @Test
     @DisplayName("Создание заказа с ингредиентами с авторизацией")
     public void testCreateOrderWithAuthWithIngredients() {
-        String token = apiClient.loginUser("test@example.com", "password123");
+        User user = new User("testuser" + System.currentTimeMillis(), "test" + System.currentTimeMillis() + "@example.com", "password123");
+        Response createUserResponse = apiClient.createUser(user);
+        assertEquals(200, createUserResponse.statusCode());
+        
+        String token = apiClient.loginUser(user.getEmail(), user.getPassword());
 
         if (ingredients != null && !ingredients.isEmpty()) {
             Order order = new Order();
             order.setIngredients(ingredients.subList(0, Math.min(2, ingredients.size())));
 
-            Response response = apiClient.createOrder(order, token);
-            assertEquals(200, response.statusCode());
+            Response createOrderWithAuthResponse = apiClient.createOrder(order, token);
+            assertEquals(200, createOrderWithAuthResponse.statusCode());
         }
+        
+        apiClient.deleteUser(token);
     }
 
     @Test
@@ -65,8 +72,8 @@ public class CreateOrderTest {
         Order order = new Order();
         order.setIngredients(List.of());
 
-        Response response = apiClient.createOrder(order, null);
-        assertEquals(400, response.statusCode());
+        Response createOrderWithEmptyIngredientsResponse = apiClient.createOrder(order, null);
+        assertEquals(400, createOrderWithEmptyIngredientsResponse.statusCode());
     }
 
     @Test
@@ -75,7 +82,7 @@ public class CreateOrderTest {
         Order order = new Order();
         order.setIngredients(List.of("invalid_hash_12345"));
 
-        Response response = apiClient.createOrder(order, null);
-        assertEquals(500, response.statusCode());
+        Response createOrderWithInvalidHashResponse = apiClient.createOrder(order, null);
+        assertEquals(500, createOrderWithInvalidHashResponse.statusCode());
     }
 }

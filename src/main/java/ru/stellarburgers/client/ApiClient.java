@@ -9,6 +9,17 @@ public class ApiClient {
 
     private static final String BASE_URL = "https://stellarburgers.education-services.ru/api";
 
+    // User endpoints
+    private static final String USER_REGISTER_ENDPOINT = "/auth/register";
+    private static final String USER_LOGIN_ENDPOINT = "/auth/login";
+    private static final String USER_ENDPOINT = "/auth/user";
+
+    // Ingredients endpoint
+    private static final String INGREDIENTS_ENDPOINT = "/ingredients";
+
+    // Orders endpoints
+    private static final String ORDERS_ENDPOINT = "/orders";
+
     static {
         RestAssured.baseURI = BASE_URL;
     }
@@ -23,7 +34,7 @@ public class ApiClient {
                 .header("Content-Type", "application/json")
                 .body(user)
                 .when()
-                .post("/auth/register");
+                .post(USER_REGISTER_ENDPOINT);
     }
 
     /**
@@ -34,7 +45,7 @@ public class ApiClient {
                 .header("Content-Type", "application/json")
                 .body(new LoginRequest(email, password))
                 .when()
-                .post("/auth/login");
+                .post(USER_LOGIN_ENDPOINT);
 
         if (response.statusCode() == 200) {
             return response.jsonPath().getString("accessToken");
@@ -57,7 +68,7 @@ public class ApiClient {
                 .header("Content-Type", "application/json")
                 .header("Authorization", accessToken)
                 .when()
-                .get("/auth/user");
+                .get(USER_ENDPOINT);
     }
 
     /**
@@ -69,14 +80,14 @@ public class ApiClient {
                     .header("Content-Type", "application/json")
                     .body(user)
                     .when()
-                    .patch("/auth/user");
+                    .patch(USER_ENDPOINT);
         } else {
             return given()
                     .header("Content-Type", "application/json")
                     .header("Authorization", accessToken)
                     .body(user)
                     .when()
-                    .patch("/auth/user");
+                    .patch(USER_ENDPOINT);
         }
     }
 
@@ -91,7 +102,7 @@ public class ApiClient {
                 .header("Content-Type", "application/json")
                 .header("Authorization", accessToken)
                 .when()
-                .delete("/auth/user");
+                .delete(USER_ENDPOINT);
     }
 
     // ==================== ИНГРЕДИЕНТЫ ====================
@@ -103,7 +114,7 @@ public class ApiClient {
         return given()
                 .header("Content-Type", "application/json")
                 .when()
-                .get("/ingredients");
+                .get(INGREDIENTS_ENDPOINT);
     }
 
     /**
@@ -128,14 +139,14 @@ public class ApiClient {
                     .header("Content-Type", "application/json")
                     .body(order)
                     .when()
-                    .post("/orders");
+                    .post(ORDERS_ENDPOINT);
         } else {
             return given()
                     .header("Content-Type", "application/json")
                     .header("Authorization", accessToken)
                     .body(order)
                     .when()
-                    .post("/orders");
+                    .post(ORDERS_ENDPOINT);
         }
     }
 
@@ -154,13 +165,13 @@ public class ApiClient {
             return given()
                     .header("Content-Type", "application/json")
                     .when()
-                    .get("/orders");
+                    .get(ORDERS_ENDPOINT);
         } else {
             return given()
                     .header("Content-Type", "application/json")
                     .header("Authorization", accessToken)
                     .when()
-                    .get("/orders");
+                    .get(ORDERS_ENDPOINT);
         }
     }
 
@@ -183,13 +194,13 @@ public class ApiClient {
             return given()
                     .header("Content-Type", "application/json")
                     .when()
-                    .get("/orders/" + track);
+                    .get(ORDERS_ENDPOINT + "/" + track);
         } else {
             return given()
                     .header("Content-Type", "application/json")
                     .header("Authorization", accessToken)
                     .when()
-                    .get("/orders/" + track);
+                    .get(ORDERS_ENDPOINT + "/" + track);
         }
     }
 

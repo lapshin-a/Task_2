@@ -22,8 +22,6 @@ public class LoginUserTest {
     public void setUp() {
         apiClient = new ApiClient();
         user = new User("testuser" + System.currentTimeMillis(), "test" + System.currentTimeMillis() + "@example.com", "password123");
-        Response createResponse = apiClient.createUser(user);
-        assertEquals(200, createResponse.statusCode());
     }
 
     @After
@@ -36,6 +34,9 @@ public class LoginUserTest {
     @Test
     @DisplayName("Успешный логин пользователя")
     public void testLoginWithCorrectCredentials() {
+        Response createResponse = apiClient.createUser(user);
+        assertEquals(200, createResponse.statusCode());
+        
         accessToken = apiClient.loginUser(user.getEmail(), user.getPassword());
         assertNotNull(accessToken);
     }
